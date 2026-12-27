@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2329
+set -u
+
+# shellcheck source=/dev/null
+source "${PREPUSH_LIB:?}"
+
+gate_run "conflict markers" gate_conflict_markers
+
+check_local_links() {
+  local file target rc=0
+  while IFS= read -r file; do
+    while IFS= read -r target; do
+      if [ ! -f "$(dirname "$file")/$target" ]; then
+        echo "$file: missing $target" >&2
+        rc=1
+      fi
+    done < <(grep -oE '(href|src)="[^"]+"' "$file" | sed -E 's/^[a-z]+="//; s/"$//' | grep -vE '^(https?|mailto):')
+  done < <(git ls-files '*.html')
+  return "$rc"
+}
+
+check_static_pages() {
+  ! git grep -nIiE '<script|<mark|<!--|TODO|FIXME' -- '*.html' '*.css' >&2
+}
+
+gate_run "local links" check_local_links
+gate_run "no scripts or draft markers" check_static_pages
+
+gate_finish
+exit $?
