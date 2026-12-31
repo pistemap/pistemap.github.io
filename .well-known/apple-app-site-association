@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7V5NWJ6S26.pl.piekar.narty3d2"],
+        "components": [
+          { "/": "/invite", "comment": "Friend invites" }
+        ]
+      }
+    ]
+  }
+}
